@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!requirements.txt
+!train_model.py
+!main.py
+!instrumentation.py

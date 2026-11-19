@@ -1,0 +1,8 @@
+apiVersion: 1
+providers:
+  - name: Assignment 8
+    type: file
+    folder: MLOps Assignments
+    options:
+      path: /opt/dashboards
+    allowUiUpdates: false

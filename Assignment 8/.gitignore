@@ -1,0 +1,6 @@
+artifacts/
+screenshots/
+__pycache__/
+.venv/
+*.docx
+*.pdf
