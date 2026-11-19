@@ -1,0 +1,9 @@
+screenshots/
+evidence/
+data/
+__pycache__/
+.ipynb_checkpoints/
+*.docx
+*.pdf
+*.pem
+.env
