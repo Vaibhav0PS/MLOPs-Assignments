@@ -1,2 +1,33 @@
 # Local SSH private keys
 *.pem
+
+# Personal files, docs, evidence, data and artifacts (not pushed)
+*.docx
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.env
+*.db
+*.pkl
+*.joblib
+*.skops
+*.csv
+__pycache__/
+mlruns/
+screenshots/
+ec2-evidence/
+ass3 screenshots/
+ass4 screenshots/
+output/
+Handout*
+fifa_assignment/PROJECT_EXPLANATION.md
+fifa_assignment/README.md
+fifa_assignment/reports/
+Assignment 3/README.md
+Assignment 4/README.md
+
+# Nested repos / unrelated
+Assignment 2/
+ec2/

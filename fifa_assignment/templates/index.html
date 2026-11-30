@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA Player Position AI Classifier | MLflow MLOps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(18, 26, 43, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
+            --accent-green: #10b981;
+            --accent-pink: #f43f5e;
+            --accent-gold: #f59e0b;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 172, 254, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.1) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            color: var(--accent-cyan);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Main Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Presets */
+        .presets-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: rgba(0, 242, 254, 0.15);
+            border-color: var(--accent-cyan);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Form Sections */
+        .section-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-field label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-field label span.val {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        select, input[type="number"] {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Action Button */
+        .btn-predict {
+            width: 100%;
+            padding: 0.9rem;
+            margin-top: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+            color: #090d16;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25 ease;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        /* Results Display */
+        .result-box {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .position-badge {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            letter-spacing: -0.02em;
+        }
+
+        .pos-defender { color: var(--accent-blue); text-shadow: 0 0 20px rgba(79, 172, 254, 0.4); }
+        .pos-forward { color: var(--accent-pink); text-shadow: 0 0 20px rgba(244, 63, 94, 0.4); }
+        .pos-midfielder { color: var(--accent-gold); text-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+
+        .confidence-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .confidence-text span {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* Probability Bars */
+        .prob-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prob-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .prob-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .prob-bg {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .prob-fill {
+            height: 100%;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fill-defender { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .fill-forward { background: linear-gradient(90deg, #e11d48, #fb7185); }
+        .fill-midfielder { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>FIFA Player Position AI Classifier</h1>
+            <p>MLOps Assignment 2 | Powered by MLflow Model Registry</p>
+            <div class="badge">Model: FIFA_Position_Classifier_Best (Random Forest)</div>
+        </header>
+
+        <div class="app-grid">
+            <!-- Left: Attributes Form -->
+            <div class="card">
+                <div class="card-title">
+                    <span>⚡</span> Player Attributes Input
+                </div>
+
+                <div class="presets-bar">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); align-self: center;">Quick Load:</span>
+                    <button class="preset-btn" onclick="loadPreset('haaland')">⚽ Erling Haaland (ST)</button>
+                    <button class="preset-btn" onclick="loadPreset('vandijk')">🛡️ Virgil van Dijk (CB)</button>
+                    <button class="preset-btn" onclick="loadPreset('debruyne')">🎯 Kevin De Bruyne (CM)</button>
+                </div>
+
+                <form id="prediction-form">
+                    <!-- General & Physical -->
+                    <div class="section-group">
+                        <div class="section-label">General & Physical</div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>Age: <span class="val" id="val-age">24</span></label>
+                                <input type="range" id="age" min="16" max="42" value="24" oninput="updateVal('age')">
+                            </div>
+                            <div class="form-field">
+                                <label>Height (cm): <span class="val" id="val-height_cm">185</span></label>
+                                <input type="range" id="height_cm" min="155" max="206" value="185" oninput="updateVal('height_cm')">
+                            </div>
+                            <div class="form-field">
+                                <label>Weight (kg): <span class="val" id="val-weight_kg">80</span></label>
+                                <input type="range" id="weight_kg" min="50" max="110" value="80" oninput="updateVal('weight_kg')">
+                            </div>
+                            <div class="form-field">
+                                <label>Overall Rating: <span class="val" id="val-overall">85</span></label>
+                                <input type="range" id="overall" min="45" max="99" value="85" oninput="updateVal('overall')">
+                            </div>
+                            <div class="form-field">
+                                <label>Potential Rating: <span class="val" id="val-potential">88</span></label>
+                                <input type="range" id="potential" min="45" max="99" value="88" oninput="updateVal('potential')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Core Skill Attributes -->
+                    <div class="section-group">
+                        <div class="section-label">Core Football Attributes</div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>Pace: <span class="val" id="val-pace">82</span></label>
+                                <input type="range" id="pace" min="20" max="99" value="82" oninput="updateVal('pace')">
+                            </div>
+                            <div class="form-field">
+                                <label>Shooting: <span class="val" id="val-shooting">75</span></label>
+                                <input type="range" id="shooting" min="20" max="99" value="75" oninput="updateVal('shooting')">
+                            </div>
+                            <div class="form-field">
+                                <label>Passing: <span class="val" id="val-passing">78</span></label>
+                                <input type="range" id="passing" min="20" max="99" value="78" oninput="updateVal('passing')">
+                            </div>
+                            <div class="form-field">
+                                <label>Dribbling: <span class="val" id="val-dribbling">80</span></label>
+                                <input type="range" id="dribbling" min="20" max="99" value="80" oninput="updateVal('dribbling')">
+                            </div>
+                            <div class="form-field">
+                                <label>Defending: <span class="val" id="val-defending">45</span></label>
+                                <input type="range" id="defending" min="15" max="99" value="45" oninput="updateVal('defending')">
+                            </div>
+                            <div class="form-field">
+                                <label>Physicality: <span class="val" id="val-physic">76</span></label>
+                                <input type="range" id="physic" min="25" max="99" value="76" oninput="updateVal('physic')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Attributes -->
+                    <div class="section-group">
+                        <div class="section-label">Player Traits</div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>Preferred Foot</label>
+                                <select id="preferred_foot">
+                                    <option value="1" selected>Right Foot</option>
+                                    <option value="0">Left Foot</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label>Weak Foot (1-5)</label>
+                                <input type="number" id="weak_foot" min="1" max="5" value="4">
+                            </div>
+                            <div class="form-field">
+                                <label>Skill Moves (1-5)</label>
+                                <input type="number" id="skill_moves" min="1" max="5" value="3">
+                            </div>
+                            <div class="form-field">
+                                <label>International Rep (1-5)</label>
+                                <input type="number" id="international_reputation" min="1" max="5" value="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-predict" onclick="predictPosition()">🔮 Predict Position Group</button>
+                </form>
+            </div>
+
+            <!-- Right: Results Panel -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🎯</span> Prediction Results
+                </div>
+
+                <div class="result-box">
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Predicted Position</div>
+                    <div id="position-display" class="position-badge pos-forward">Forward</div>
+                    <div class="confidence-text">Confidence Level: <span id="confidence-val">65.0%</span></div>
+                </div>
+
+                <div class="prob-bars">
+                    <div class="prob-item">
+                        <div class="prob-header">
+                            <span>🛡️ Defender</span>
+                            <span id="prob-defender-val">0.0%</span>
+                        </div>
+                        <div class="prob-bg">
+                            <div id="prob-defender-bar" class="prob-fill fill-defender" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="prob-item">
+                        <div class="prob-header">
+                            <span>⚽ Forward</span>
+                            <span id="prob-forward-val">65.0%</span>
+                        </div>
+                        <div class="prob-bg">
+                            <div id="prob-forward-bar" class="prob-fill fill-forward" style="width: 65%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="prob-item">
+                        <div class="prob-header">
+                            <span>🎯 Midfielder</span>
+                            <span id="prob-midfielder-val">35.0%</span>
+                        </div>
+                        <div class="prob-bg">
+                            <div id="prob-midfielder-bar" class="prob-fill fill-midfielder" style="width: 35%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>FIFA Player Position AI Classifier &copy; 2026 | Built with Flask, Scikit-Learn & MLflow Model Registry</p>
+        </footer>
+    </div>
+
+    <script>
+        function updateVal(id) {
+            document.getElementById('val-' + id).innerText = document.getElementById(id).value;
+        }
+
+        const presets = {
+            haaland: { age: 23, height_cm: 195, weight_kg: 88, overall: 91, potential: 94, pace: 89, shooting: 93, passing: 66, dribbling: 80, defending: 45, physic: 88, preferred_foot: 0, weak_foot: 3, skill_moves: 3, international_reputation: 4 },
+            vandijk: { age: 32, height_cm: 193, weight_kg: 92, overall: 89, potential: 89, pace: 78, shooting: 60, passing: 71, dribbling: 72, defending: 91, physic: 86, preferred_foot: 1, weak_foot: 3, skill_moves: 2, international_reputation: 4 },
+            debruyne: { age: 32, height_cm: 181, weight_kg: 75, overall: 91, potential: 91, pace: 72, shooting: 88, passing: 94, dribbling: 87, defending: 65, physic: 78, preferred_foot: 1, weak_foot: 5, skill_moves: 4, international_reputation: 5 }
+        };
+
+        function loadPreset(name) {
+            const p = presets[name];
+            if (!p) return;
+            for (let key in p) {
+                const el = document.getElementById(key);
+                if (el) {
+                    el.value = p[key];
+                    if (document.getElementById('val-' + key)) {
+                        document.getElementById('val-' + key).innerText = p[key];
+                    }
+                }
+            }
+            predictPosition();
+        }
+
+        async function predictPosition() {
+            const fields = ["age", "height_cm", "weight_kg", "overall", "potential", "pace", "shooting", "passing", "dribbling", "defending", "physic", "preferred_foot", "weak_foot", "skill_moves", "international_reputation"];
+            const payload = {};
+            fields.forEach(f => {
+                payload[f] = parseFloat(document.getElementById(f).value);
+            });
+
+            try {
+                const res = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const posDisplay = document.getElementById('position-display');
+                    posDisplay.innerText = data.predicted_position;
+                    posDisplay.className = 'position-badge pos-' + data.predicted_position.toLowerCase();
+
+                    document.getElementById('confidence-val').innerText = data.confidence + '%';
+
+                    const probs = data.probabilities;
+                    document.getElementById('prob-defender-val').innerText = probs.Defender + '%';
+                    document.getElementById('prob-defender-bar').style.width = probs.Defender + '%';
+
+                    document.getElementById('prob-forward-val').innerText = probs.Forward + '%';
+                    document.getElementById('prob-forward-bar').style.width = probs.Forward + '%';
+
+                    document.getElementById('prob-midfielder-val').innerText = probs.Midfielder + '%';
+                    document.getElementById('prob-midfielder-bar').style.width = probs.Midfielder + '%';
+                }
+            } catch (err) {
+                console.error("Prediction error:", err);
+            }
+        }
+
+        // Run initial prediction on load
+        window.onload = function() {
+            predictPosition();
+        };
+    </script>
+</body>
+</html>
